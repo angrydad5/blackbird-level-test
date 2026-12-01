@@ -5,6 +5,7 @@ import type { ScoringResult } from "@/lib/scoring";
 import { trackEvent, trackMetaStandardEvent } from "@/lib/analytics";
 import { KakaoCommunityCta } from "@/components/KakaoCommunityCta";
 import { CURRENT_VERSION } from "@/lib/clips";
+import { AiFeedback } from "@/components/AiFeedback";
 
 const GOAL_CLOSING_SENTENCES: Record<string, string> = {
   "goal-listening": "미드/유튜브에서 원어민이 이 속도로 말합니다.",
@@ -112,12 +113,14 @@ export function ResultCard({
         )}
 
         <div className="mt-8">
-          <KakaoCommunityCta level={band.label} />
+          <KakaoCommunityCta level={band.label} source="results" />
         </div>
+
+        <AiFeedback attemptId={attemptId} />
 
         <div className="mt-10 border-t border-offwhite/10 pt-8">
           {status === "success" ? (
-            <p className="text-[15px] font-medium text-gold">이메일이 저장됐어요!</p>
+            <KakaoCommunityCta level={band.label} source="post_email" />
           ) : (
             <>
               <p className="text-[15px] leading-relaxed text-offwhite/80">

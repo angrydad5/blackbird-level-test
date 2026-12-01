@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { applyConvertKitTags } from "@/lib/convertkit";
+import { addToSequence, applyConvertKitTags } from "@/lib/convertkit";
 import { buildMissedSummary } from "@/lib/phenomena";
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attempts/[id]">) {
   const { id } = await ctx.params;
   const body = await request.json();
-  const { email, band, goal1, goal2, overallScore, cefr, opic, clipScores, version } = body;
+  const { email, band, overallScore, cefr, opic, clipScores, version } = body;
   console.log("[test-attempts PATCH] id:", id, "body:", JSON.stringify(body));
 
   if (typeof email !== "string" || !email.includes("@")) {
@@ -30,29 +30,16 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attem
   let convertkit: "ok" | "error" | "skipped" = "skipped";
   let convertkitError: string | null = null;
 
-  const tagNames = [
-    typeof band === "string" ? `band-${band.toLowerCase().replace(/\s+/g, "-")}` : null,
-    typeof goal1 === "string" ? goal1 : null,
-    typeof goal2 === "string" ? goal2 : null,
-  ].filter((t): t is string => Boolean(t));
+  // Courses are paused: everyone gets the one results email and the zeroxflow tag, nothing else.
+  // No band/goal tags, so the old SEQ-* course automations in Kit never fire.
+  const tagNames = ["zeroxflow"];
 
   const siteUrl = process.env.SITE_URL ?? "https://test.blackbirdenglish.co";
-
-  const SEQUENCE_BY_GOAL: Record<string, string> = {
-    "goal-listening": "seq-listening",
-    "goal-travel": "seq-travel",
-    "goal-conversation": "seq-conversation",
-    "goal-career": "seq-career",
-  };
-  const sequence = typeof goal1 === "string" ? SEQUENCE_BY_GOAL[goal1] : undefined;
-
   const resultsUrl = new URL(`${siteUrl}/results/${id}`);
-  if (sequence) {
-    resultsUrl.searchParams.set("utm_source", "kit");
-    resultsUrl.searchParams.set("utm_medium", "email");
-    resultsUrl.searchParams.set("utm_campaign", sequence);
-    resultsUrl.searchParams.set("utm_content", "results-link");
-  }
+  resultsUrl.searchParams.set("utm_source", "kit");
+  resultsUrl.searchParams.set("utm_medium", "email");
+  resultsUrl.searchParams.set("utm_campaign", "level-test-results");
+  resultsUrl.searchParams.set("utm_content", "results-link");
 
   const fields = {
     score: typeof overallScore === "number" ? Math.round(overallScore * 10) / 10 : undefined,
@@ -74,6 +61,9 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attem
     try {
       console.log("[test-attempts PATCH] calling applyConvertKitTags for", email);
       await applyConvertKitTags(email, tagNames, fields);
+      const resultsSequence = process.env.KIT_RESULTS_SEQUENCE_ID;
+      if (resultsSequence) await addToSequence(email, resultsSequence);
+      else console.warn("[test-attempts PATCH] KIT_RESULTS_SEQUENCE_ID not set: no results email sent");
       convertkit = "ok";
       console.log("[test-attempts PATCH] ConvertKit tagging succeeded for", email);
     } catch (err) {

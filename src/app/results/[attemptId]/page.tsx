@@ -48,7 +48,7 @@ export default async function ResultsPage({
         </div>
 
         <div className="mt-8">
-          <KakaoCommunityCta level={band.label} />
+          <KakaoCommunityCta level={band.label} source="results" />
         </div>
 
         <div className="mt-10 flex flex-col gap-4">

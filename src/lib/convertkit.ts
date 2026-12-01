@@ -105,3 +105,15 @@ export async function applyConvertKitTags(
   }
   console.log("[convertkit] applyConvertKitTags done:", email);
 }
+
+export async function addToSequence(email: string, sequenceId: string) {
+  console.log("[convertkit] addToSequence:", email, "sequenceId:", sequenceId);
+  const res = await fetch(`${KIT_API_BASE}/sequences/${sequenceId}/subscribers`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ email_address: email }),
+  });
+  const text = await res.text();
+  console.log("[convertkit] addToSequence response:", res.status, text);
+  if (!res.ok) throw new Error(`addToSequence failed: ${res.status} ${text}`);
+}
