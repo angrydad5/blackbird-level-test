@@ -61,9 +61,8 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attem
     try {
       console.log("[test-attempts PATCH] calling applyConvertKitTags for", email);
       await applyConvertKitTags(email, tagNames, fields);
-      const resultsSequence = process.env.KIT_RESULTS_SEQUENCE_ID;
-      if (resultsSequence) await addToSequence(email, resultsSequence);
-      else console.warn("[test-attempts PATCH] KIT_RESULTS_SEQUENCE_ID not set: no results email sent");
+      // Results email (Kit sequence SEQ-Listening, email 1 only). Env var can override.
+      await addToSequence(email, process.env.KIT_RESULTS_SEQUENCE_ID ?? "2848956");
       convertkit = "ok";
       console.log("[test-attempts PATCH] ConvertKit tagging succeeded for", email);
     } catch (err) {
