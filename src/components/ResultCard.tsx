@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ScoringResult } from "@/lib/scoring";
 import { trackEvent, trackMetaStandardEvent } from "@/lib/analytics";
+import { KakaoCommunityCta } from "@/components/KakaoCommunityCta";
 
 const GOAL_CLOSING_SENTENCES: Record<string, string> = {
   "goal-listening": "미드/유튜브에서 원어민이 이 속도로 말합니다.",
@@ -107,6 +108,10 @@ export function ResultCard({
             {closingSentence}
           </p>
         )}
+
+        <div className="mt-8">
+          <KakaoCommunityCta level={band.label} />
+        </div>
 
         <div className="mt-10 border-t border-offwhite/10 pt-8">
           {status === "success" ? (

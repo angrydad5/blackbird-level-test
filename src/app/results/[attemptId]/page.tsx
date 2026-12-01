@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 import { ANSWER_KEYS, MISSED_THRESHOLD, getBand } from "@/lib/scoring";
 import { CLIP_TRANSLATIONS, CLIP_PHENOMENA } from "@/lib/phenomena";
 import { ClipBlock } from "@/components/ClipBlock";
+import { KakaoCommunityCta } from "@/components/KakaoCommunityCta";
 
 export default async function ResultsPage({
   params,
@@ -40,6 +41,10 @@ export default async function ResultsPage({
           <p className="mt-2 text-[15px] font-medium text-offwhite/60">
             CEFR {band.cefr} · OPIc {band.opic} · 점수 {roundedScore}%
           </p>
+        </div>
+
+        <div className="mt-8">
+          <KakaoCommunityCta level={band.label} />
         </div>
 
         <div className="mt-10 flex flex-col gap-4">
