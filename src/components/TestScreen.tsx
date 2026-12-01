@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { ClipTile } from "@/components/ClipTile";
 import { Play, Volume1, Volume2, VolumeX } from "lucide-react";
-import { MAX_PLAYS, TOTAL_CLIPS, WARMUP, clipAudioSrc, clipImageSrc } from "@/lib/clips";
+import { MAX_PLAYS, TOTAL_CLIPS, WARMUP, clipAudioSrc } from "@/lib/clips";
 
 export function TestScreen({
   onComplete,
@@ -84,7 +84,6 @@ export function TestScreen({
   const canPlay = !isPlaying && playCount < MAX_PLAYS;
   const canSubmit = warmupChecked || text.trim().length > 0;
   const audioSrc = warmup ? WARMUP.audio : clipAudioSrc(index);
-  const imageSrc = warmup ? WARMUP.image : clipImageSrc(index);
   const buttonLabel = warmup
     ? warmupChecked
       ? "테스트 시작하기"
@@ -119,17 +118,7 @@ export function TestScreen({
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
-        <div className="relative h-32 w-32 overflow-hidden rounded-2xl border border-offwhite/10 bg-offwhite/5">
-          <Image
-            key={warmup ? "warmup" : index}
-            src={imageSrc}
-            alt=""
-            fill
-            sizes="128px"
-            className="object-cover"
-            priority
-          />
-        </div>
+        <ClipTile index={index} warmup={warmup} playing={isPlaying} />
 
         <button
           onClick={handlePlay}
