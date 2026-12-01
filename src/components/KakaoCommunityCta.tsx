@@ -22,6 +22,12 @@ export function KakaoCommunityCta({
           ? `${level} 레벨 추천 영상 리스트는 커뮤니티에서 받아가세요 👇`
           : "션쌤이 직접 고른 내 레벨 맞춤 영상 + 매일 1분 듣기 챌린지"}
       </p>
+      {!postEmail && (
+        <p className="mt-3 rounded-xl bg-gold/[0.08] px-3 py-2.5 text-[13px] leading-relaxed text-offwhite/85">
+          그리고 곧, 듣기는 물론 영어 실력 전체를 확 끌어올려 줄 새로운 방법을 공개해요.
+          오픈 소식은 커뮤니티에서 가장 먼저 알려드릴게요!
+        </p>
+      )}
       <a
         href={KAKAO_OPEN_CHAT_URL}
         target="_blank"
