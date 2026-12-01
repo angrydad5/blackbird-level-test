@@ -158,13 +158,13 @@ export function AdminDashboard() {
                 Drop-off funnel (how far people get)
               </h2>
               <p className="mt-1 text-xs text-offwhite/40">
-                Clip 1 = everyone who started. Each bar below shows how many made it that far.
+                Warm-up = everyone who started. Each bar shows how many made it that far. Sessions from before the warm-up existed start at Clip 1.
               </p>
               <div className="mt-3 flex flex-col gap-2">
                 {data.dropoffFunnel.map((d) => (
                   <div key={d.clipNumber} className="flex items-center gap-3">
                     <span className="w-14 shrink-0 text-xs font-medium text-offwhite/50">
-                      Clip {d.clipNumber}
+                      {d.clipNumber === 0 ? "Warm-up" : `Clip ${d.clipNumber}`}
                     </span>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-offwhite/10">
                       <div
@@ -182,7 +182,7 @@ export function AdminDashboard() {
 
             <section>
               <h2 className="text-sm font-semibold text-offwhite/60">
-                Per-clip miss rate (worst first)
+                Per-clip miss rate, new clip set (worst first)
               </h2>
               <div className="mt-3 flex flex-col gap-2">
                 {data.perClipMissRate.map((c) => (

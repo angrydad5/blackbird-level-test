@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { Check, X } from "lucide-react";
 import { ClipAudioButtons } from "@/components/ClipAudioButtons";
-import { clipAudioSrc, clipSlowAudioSrc, clipImageSrc } from "@/lib/clips";
+import { clipAudioSrc, clipSlowAudioSrc, clipImageSrc, type TestVersion } from "@/lib/clips";
 import { PHENOMENA, type PhenomenonKey } from "@/lib/phenomena";
 
 export function ClipBlock({
   index,
+  version,
   sentence,
   translation,
   userAnswer,
@@ -14,6 +15,7 @@ export function ClipBlock({
   phenomena,
 }: {
   index: number;
+  version: TestVersion;
   sentence: string;
   translation: string;
   userAnswer: string;
@@ -43,7 +45,7 @@ export function ClipBlock({
       <div className="mt-3 flex items-start gap-3">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-offwhite/10 bg-offwhite/5">
           <Image
-            src={clipImageSrc(index)}
+            src={clipImageSrc(index, version)}
             alt=""
             fill
             sizes="64px"
@@ -61,7 +63,7 @@ export function ClipBlock({
       </div>
 
       <div className="mt-4">
-        <ClipAudioButtons fastSrc={clipAudioSrc(index)} slowSrc={clipSlowAudioSrc(index)} />
+        <ClipAudioButtons fastSrc={clipAudioSrc(index, version)} slowSrc={clipSlowAudioSrc(index, version)} />
       </div>
 
       {userAnswer && (

@@ -6,7 +6,7 @@ import { buildMissedSummary } from "@/lib/phenomena";
 export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attempts/[id]">) {
   const { id } = await ctx.params;
   const body = await request.json();
-  const { email, band, goal1, goal2, overallScore, cefr, opic, clipScores } = body;
+  const { email, band, goal1, goal2, overallScore, cefr, opic, clipScores, version } = body;
   console.log("[test-attempts PATCH] id:", id, "body:", JSON.stringify(body));
 
   if (typeof email !== "string" || !email.includes("@")) {
@@ -59,7 +59,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attem
     band_label: typeof band === "string" ? band : undefined,
     cefr: typeof cefr === "string" ? cefr : undefined,
     opic: typeof opic === "string" ? opic : undefined,
-    missed_summary: Array.isArray(clipScores) ? buildMissedSummary(clipScores) : undefined,
+    missed_summary: Array.isArray(clipScores) ? buildMissedSummary(clipScores, version === 2 ? 2 : 1) : undefined,
     results_url: resultsUrl.toString(),
   };
 

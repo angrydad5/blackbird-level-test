@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ScoringResult } from "@/lib/scoring";
 import { trackEvent, trackMetaStandardEvent } from "@/lib/analytics";
 import { KakaoCommunityCta } from "@/components/KakaoCommunityCta";
+import { CURRENT_VERSION } from "@/lib/clips";
 
 const GOAL_CLOSING_SENTENCES: Record<string, string> = {
   "goal-listening": "미드/유튜브에서 원어민이 이 속도로 말합니다.",
@@ -54,6 +55,7 @@ export function ResultCard({
           cefr: band.cefr,
           opic: band.opic,
           clipScores: result.clipScores,
+          version: CURRENT_VERSION,
         }),
       });
       if (!res.ok) throw new Error();

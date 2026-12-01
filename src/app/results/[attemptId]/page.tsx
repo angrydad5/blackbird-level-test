@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { ANSWER_KEYS, MISSED_THRESHOLD, getBand } from "@/lib/scoring";
-import { CLIP_TRANSLATIONS, CLIP_PHENOMENA } from "@/lib/phenomena";
+import { MISSED_THRESHOLD, answerKeys, getBand } from "@/lib/scoring";
+import { clipTranslations, clipPhenomena } from "@/lib/phenomena";
+import { versionOf } from "@/lib/clips";
 import { ClipBlock } from "@/components/ClipBlock";
 import { KakaoCommunityCta } from "@/components/KakaoCommunityCta";
 
@@ -25,7 +26,10 @@ export default async function ResultsPage({
 
   const answers: string[] = attempt.answers ?? [];
   const scores: number[] = attempt.scores ?? [];
-  const band = getBand(attempt.overall_score);
+  const version = versionOf(attempt.goals);
+  const translations = clipTranslations(version);
+  const phenomena = clipPhenomena(version);
+  const band = getBand(attempt.overall_score, version);
   const roundedScore = Math.round(attempt.overall_score);
 
   return (
@@ -48,16 +52,17 @@ export default async function ResultsPage({
         </div>
 
         <div className="mt-10 flex flex-col gap-4">
-          {ANSWER_KEYS.map((sentence, i) => (
+          {answerKeys(version).map((sentence, i) => (
             <ClipBlock
               key={i}
               index={i}
+              version={version}
               sentence={sentence}
-              translation={CLIP_TRANSLATIONS[i]}
+              translation={translations[i]}
               userAnswer={answers[i] ?? ""}
               score={scores[i] ?? 0}
               missed={(scores[i] ?? 0) < MISSED_THRESHOLD}
-              phenomena={CLIP_PHENOMENA[i]}
+              phenomena={phenomena[i]}
             />
           ))}
         </div>

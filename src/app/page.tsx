@@ -10,6 +10,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { scoreTest, type ScoringResult } from "@/lib/scoring";
 import { GOAL1_OPTIONS, GOAL2_OPTIONS, GOAL3_OPTIONS } from "@/lib/goals";
 import { trackEvent } from "@/lib/analytics";
+import { CURRENT_VERSION } from "@/lib/clips";
 
 type Step = "landing" | "test" | "goal1" | "goal2" | "goal3" | "result";
 
@@ -88,7 +89,7 @@ function Home() {
         title="영어로 이런 것도 하고 싶으세요? (해당하는 것 모두 선택)"
         options={GOAL3_OPTIONS}
         onNext={async (selected) => {
-          const goals = { goal1, goal2, goal3: selected };
+          const goals = { goal1, goal2, goal3: selected, v: CURRENT_VERSION };
           trackEvent("test_complete", {
             overall_score: result?.overallScore,
             band_label: result?.band.label,

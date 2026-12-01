@@ -1,4 +1,7 @@
-export const CLIP_TRANSLATIONS = [
+import { CURRENT_VERSION, type TestVersion } from "@/lib/clips";
+import { MISSED_THRESHOLD } from "@/lib/scoring";
+
+const TRANSLATIONS_V1 = [
   "물 좀 갖다 줄래?",
   "이번 주말에 뭐 하고 싶어?",
   "알았다면 나한테 말해줬을 거야?",
@@ -11,7 +14,31 @@ export const CLIP_TRANSLATIONS = [
   "사실 우리를 쫓아낸 건 아니고... 경찰을 불러서 우리가 그냥 나온 거야. 그리고 다시 들어가려고 밖에서 기다릴 거야",
 ];
 
-export type PhenomenonKey = "flap-t" | "linking" | "gotta" | "gonna" | "glottal-stop";
+const TRANSLATIONS_V2 = [
+  "이 사진을 설명해 줄 수 있어요?",
+  "다음 여름에 무슨 계획 있어요?",
+  "아무튼, 거실로 가 볼게요.",
+  TRANSLATIONS_V1[1],
+  "그래서 한국에 오고 싶었던 이유가 뭐예요?",
+  "너무 튀고 싶지는 않은 거죠, 맞죠?",
+  "여기서는 그냥 똑같이 하지 않는 것 같아요.",
+  "어떨 때는 알아듣는데, 어떨 때는 못 알아들어요.",
+  "제 말이 틀리지 않았으면 좋겠어요. 안 그러면 전 망한 거거든요.",
+  TRANSLATIONS_V1[9],
+];
+
+export function clipTranslations(version: TestVersion = CURRENT_VERSION): string[] {
+  return version === 2 ? TRANSLATIONS_V2 : TRANSLATIONS_V1;
+}
+
+export type PhenomenonKey =
+  | "flap-t"
+  | "linking"
+  | "gotta"
+  | "gonna"
+  | "wanna"
+  | "cause"
+  | "glottal-stop";
 
 export const PHENOMENA: Record<PhenomenonKey, { label: string; blurb: string }> = {
   "flap-t": {
@@ -34,6 +61,16 @@ export const PHENOMENA: Record<PhenomenonKey, { label: string; blurb: string }> 
     blurb:
       "\"going to\"가 빠르게 말하면 \"gonna\"로 줄어들어요. 미드에서 정말 자주 나오는 표현인데, 교과서엔 \"going to\"만 나오니 실전에서 못 알아듣는 경우가 많아요. 가끔 \"going to\"라고 또박하게 적어도 정답으로 인정돼요 — 둘 다 맞는 표현이에요.",
   },
+  wanna: {
+    label: "Wanna",
+    blurb:
+      "\"want to\"를 빠르게 말하면 \"wanna\"(워너)로 줄어들어요. \"What do you want to\"는 \"와루유워너\"처럼 한 덩어리로 들리기도 해요. \"want to\"라고 적어도 정답으로 인정돼요.",
+  },
+  cause: {
+    label: "'Cause",
+    blurb:
+      "\"because\"의 앞부분이 사라지고 \"'cause\"(커즈)만 남아요. 짧고 약하게 지나가서 앞뒤 단어에 묻히기 쉬워요. \"because\"라고 적어도 정답으로 인정돼요.",
+  },
   "glottal-stop": {
     label: "글로탈 스톱",
     blurb:
@@ -42,27 +79,35 @@ export const PHENOMENA: Record<PhenomenonKey, { label: string; blurb: string }> 
 };
 
 // 0-indexed clip -> phenomena tested by that clip
-export const CLIP_PHENOMENA: PhenomenonKey[][] = [
-  ["flap-t"], // clip 1
-  [], // clip 2
-  ["linking"], // clip 3
-  ["gotta"], // clip 4
-  [], // clip 5
-  ["linking"], // clip 6
-  ["flap-t", "glottal-stop"], // clip 7
-  ["linking"], // clip 8
-  ["flap-t", "linking"], // clip 9
-  ["gonna"], // clip 10
+const CLIP_PHENOMENA_V1: PhenomenonKey[][] = [
+  ["flap-t"],
+  [],
+  ["linking"],
+  ["gotta"],
+  [],
+  ["linking"],
+  ["flap-t", "glottal-stop"],
+  ["linking"],
+  ["flap-t", "linking"],
+  ["gonna"],
 ];
 
-// phenomenon -> which 0-indexed clips test it (inverse of CLIP_PHENOMENA)
-const PHENOMENON_CLIPS: Record<PhenomenonKey, number[]> = {
-  "flap-t": [0, 6, 8],
-  linking: [2, 5, 7, 8],
-  gotta: [3],
-  gonna: [9],
-  "glottal-stop": [6],
-};
+const CLIP_PHENOMENA_V2: PhenomenonKey[][] = [
+  ["linking"],
+  ["linking"],
+  ["linking"],
+  ["wanna"],
+  ["wanna", "linking"],
+  ["wanna", "linking"],
+  ["glottal-stop", "linking"],
+  ["flap-t"],
+  ["cause", "linking"],
+  ["gonna", "cause"],
+];
+
+export function clipPhenomena(version: TestVersion = CURRENT_VERSION): PhenomenonKey[][] {
+  return version === 2 ? CLIP_PHENOMENA_V2 : CLIP_PHENOMENA_V1;
+}
 
 // short name used inside the missed_summary sentence (distinct from the badge label)
 const SUMMARY_LABEL: Record<PhenomenonKey, string> = {
@@ -70,20 +115,25 @@ const SUMMARY_LABEL: Record<PhenomenonKey, string> = {
   linking: "연음",
   gotta: "gotta 축약",
   gonna: "gonna 축약",
+  wanna: "wanna 축약",
+  cause: "'cause 축약",
   "glottal-stop": "글로탈 스톱",
 };
 
-const MISSED_THRESHOLD = 60;
+export function buildMissedSummary(
+  clipScores: number[],
+  version: TestVersion = CURRENT_VERSION,
+): string {
+  const clipsByPhenomenon = new Map<PhenomenonKey, number[]>();
+  clipPhenomena(version).forEach((keys, i) => {
+    for (const key of keys) clipsByPhenomenon.set(key, [...(clipsByPhenomenon.get(key) ?? []), i]);
+  });
 
-export function buildMissedSummary(clipScores: number[]): string {
-  const phenomenonKeys = Object.keys(PHENOMENON_CLIPS) as PhenomenonKey[];
-
-  const averages = phenomenonKeys
-    .map((key) => {
-      const indices = PHENOMENON_CLIPS[key];
-      const avg = indices.reduce((sum, i) => sum + (clipScores[i] ?? 0), 0) / indices.length;
-      return { key, avg };
-    })
+  const averages = [...clipsByPhenomenon]
+    .map(([key, indices]) => ({
+      key,
+      avg: indices.reduce((sum, i) => sum + (clipScores[i] ?? 0), 0) / indices.length,
+    }))
     .filter(({ avg }) => avg < MISSED_THRESHOLD)
     .sort((a, b) => a.avg - b.avg);
 

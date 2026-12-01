@@ -1,4 +1,6 @@
-export const ANSWER_KEYS = [
+import { CURRENT_VERSION, type TestVersion } from "@/lib/clips";
+
+const ANSWER_KEYS_V1 = [
   "Can you get me some water?",
   "What do you want to do this weekend?",
   "If you knew would you tell me?",
@@ -10,6 +12,23 @@ export const ANSWER_KEYS = [
   "How long is it going to take you to get him what he needs?",
   "Well they didn't really kick us out... we left cause they called the police. And we're gonna wait outside to re-enter",
 ];
+
+const ANSWER_KEYS_V2 = [
+  "Can you describe this photo?",
+  "What are your plans for next summer?",
+  "Anyway, let's move to the living room.",
+  "What do you want to do this weekend?",
+  "So what made you want to come to Korea?",
+  "You don't want to stick out too much, is that right?",
+  "I think they just don't do it the same here.",
+  "Sometimes they get it, but sometimes they don't.",
+  "I hope I'm not wrong on that 'cause otherwise I'm screwed.",
+  ANSWER_KEYS_V1[9],
+];
+
+export function answerKeys(version: TestVersion = CURRENT_VERSION): string[] {
+  return version === 2 ? ANSWER_KEYS_V2 : ANSWER_KEYS_V1;
+}
 
 const CLIP_WEIGHTS = [1, 1, 1, 1, 1, 1, 1, 1.5, 1.5, 1.5];
 const TRIVIAL_WORDS = new Set(["a", "the"]);
@@ -23,6 +42,7 @@ const PHRASE_EQUIVALENCES: [RegExp, string][] = [
   [/\bshould have\b/g, "shouldve"],
   [/\bshould've\b/g, "shouldve"],
   [/\bwhat do you\b/g, "whaddya"],
+  [/\b(because|cuz|cos)\b/g, "cause"],
   [/\bthem\b/g, "em"],
   [/\b'em\b/g, "em"],
 ];
@@ -98,17 +118,29 @@ export type Band = {
   min: number;
 };
 
-export const BANDS: Band[] = [
-  { min: 0, label: "Beginner", cefr: "A1", opic: "NL–NM 예상" },
-  { min: 31, label: "Upper Beginner", cefr: "A1–A2", opic: "NH–IL 예상" },
-  { min: 56, label: "Intermediate", cefr: "A2–B1", opic: "IM1–IM2 예상" },
-  { min: 76, label: "Upper Intermediate", cefr: "B1–B2", opic: "IM3–IH 예상" },
-  { min: 91, label: "Advanced", cefr: "B2–C1", opic: "AL–AH 예상" },
+const BAND_LABELS = [
+  { label: "Beginner", cefr: "A1", opic: "NL–NM 예상" },
+  { label: "Upper Beginner", cefr: "A1–A2", opic: "NH–IL 예상" },
+  { label: "Intermediate", cefr: "A2–B1", opic: "IM1–IM2 예상" },
+  { label: "Upper Intermediate", cefr: "B1–B2", opic: "IM3–IH 예상" },
+  { label: "Advanced", cefr: "B2–C1", opic: "AL–AH 예상" },
 ];
 
-export function getBand(overallScore: number): Band {
-  let band = BANDS[0];
-  for (const b of BANDS) {
+// v2 cut-offs: the weighted score of someone who clears levels 1-4 / 1-6 / 1-8 / 1-9
+// (about 85% on cleared clips, about 25% on the rest). Re-check against real results.
+const BAND_MINS: Record<TestVersion, number[]> = {
+  1: [0, 31, 56, 76, 91],
+  2: [0, 45, 56, 69, 78],
+};
+
+export function bands(version: TestVersion = CURRENT_VERSION): Band[] {
+  return BAND_LABELS.map((b, i) => ({ ...b, min: BAND_MINS[version][i] }));
+}
+
+export function getBand(overallScore: number, version: TestVersion = CURRENT_VERSION): Band {
+  const all = bands(version);
+  let band = all[0];
+  for (const b of all) {
     if (overallScore >= b.min) band = b;
   }
   return band;
@@ -121,8 +153,8 @@ export type ScoringResult = {
   band: Band;
 };
 
-export function scoreTest(answers: string[]): ScoringResult {
-  const clipScores = ANSWER_KEYS.map((key, i) => scoreClip(key, answers[i] ?? ""));
+export function scoreTest(answers: string[], version: TestVersion = CURRENT_VERSION): ScoringResult {
+  const clipScores = answerKeys(version).map((key, i) => scoreClip(key, answers[i] ?? ""));
 
   const weightedSum = clipScores.reduce((sum, score, i) => sum + score * CLIP_WEIGHTS[i], 0);
   const totalWeight = CLIP_WEIGHTS.reduce((sum, w) => sum + w, 0);
@@ -133,5 +165,5 @@ export function scoreTest(answers: string[]): ScoringResult {
     .filter(({ score }) => score < MISSED_THRESHOLD)
     .map(({ i }) => i);
 
-  return { clipScores, overallScore, missedClips, band: getBand(overallScore) };
+  return { clipScores, overallScore, missedClips, band: getBand(overallScore, version) };
 }

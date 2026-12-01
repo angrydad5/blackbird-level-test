@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { ANSWER_KEYS, MISSED_THRESHOLD } from "@/lib/scoring";
+import { MISSED_THRESHOLD, answerKeys } from "@/lib/scoring";
+import { CURRENT_VERSION, versionOf } from "@/lib/clips";
 
 function rangeCutoff(range: string): string | null {
   const now = Date.now();
@@ -67,8 +68,9 @@ export async function GET(request: Request) {
   const totalCompletions = rows.length;
 
   // Drop-off funnel: how many sessions reached at least clip N
-  const dropoffFunnel = Array.from({ length: 10 }, (_, i) => {
-    const clipNumber = i + 1;
+  // clip 0 is the unscored warm-up (sessions from before it existed start at clip 1)
+  const dropoffFunnel = Array.from({ length: 11 }, (_, i) => {
+    const clipNumber = i;
     const reached = progressRows.filter(
       (p) => (p.furthest_clip as number) >= clipNumber,
     ).length;
@@ -108,6 +110,7 @@ export async function GET(request: Request) {
   const missCounts = new Array(10).fill(0);
   let scoredRows = 0;
   for (const row of rows) {
+    if (versionOf(row.goals) !== CURRENT_VERSION) continue;
     const scores = row.scores as number[] | null;
     if (!Array.isArray(scores) || scores.length !== 10) continue;
     scoredRows++;
@@ -116,7 +119,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const perClipMissRate = ANSWER_KEYS.map((sentence, i) => ({
+  const perClipMissRate = answerKeys().map((sentence, i) => ({
     clipNumber: i + 1,
     sentence,
     missRate: scoredRows > 0 ? (missCounts[i] / scoredRows) * 100 : 0,
