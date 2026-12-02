@@ -37,7 +37,7 @@ export function ClipBlock({
         ) : (
           <span className="flex items-center gap-1 rounded-full bg-gold/10 px-2.5 py-1 text-xs font-medium text-gold">
             <Check size={12} />
-            정답
+            맞힘
           </span>
         )}
       </div>
@@ -53,7 +53,8 @@ export function ClipBlock({
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-semibold leading-snug text-offwhite">
+          <p className="text-xs font-medium text-offwhite/45">정답</p>
+          <p className="mt-0.5 text-[16px] font-semibold leading-snug text-offwhite">
             {sentence}
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-offwhite/50">
@@ -66,11 +67,12 @@ export function ClipBlock({
         <ClipAudioButtons fastSrc={clipAudioSrc(index, version)} slowSrc={clipSlowAudioSrc(index, version)} />
       </div>
 
-      {userAnswer && (
-        <p className="mt-4 text-sm text-offwhite/40">
-          내가 쓴 답: <span className="text-offwhite/60">{userAnswer}</span>
+      <div className="mt-4 rounded-xl bg-offwhite/[0.05] px-3.5 py-2.5">
+        <p className="text-xs font-medium text-offwhite/45">내가 쓴 답</p>
+        <p className={`mt-0.5 text-[15px] ${userAnswer.trim() ? "text-offwhite/80" : "text-offwhite/35"}`}>
+          {userAnswer.trim() || "(비워 둠)"}
         </p>
-      )}
+      </div>
 
       {missed && phenomena.length > 0 && (
         <div className="mt-4 space-y-3 border-t border-offwhite/10 pt-4">

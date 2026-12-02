@@ -4,7 +4,7 @@ import Image from "next/image";
 
 // Clean, matching tile for each listening question (replaces the mixed photos).
 const LABELS = [
-  "사진 묘사",
+  "카페 주문",
   "여행 계획",
   "집 구경",
   "주말 약속",
@@ -17,10 +17,13 @@ const LABELS = [
 ];
 
 // Cut-out photo per question (transparent 600x600 PNG, same framing). Missing entries fall back to the sound-wave tile.
-// Sean = 2025 shoot; Q7/Q9 = the real interviewees from the clip; Q4/Q10 = Pexels stock.
-const PEOPLE: Record<number, string> = Object.fromEntries(
-  Array.from({ length: 10 }, (_, i) => [i, `/images/people/q${String(i + 1).padStart(2, "0")}.png`]),
-);
+// Sean = 2025 shoot; Q1/Q7/Q9 = the real speakers from the clip; Q4/Q10 = Pexels stock.
+const PEOPLE: Record<number, string> = {
+  ...Object.fromEntries(
+    Array.from({ length: 10 }, (_, i) => [i, `/images/people/q${String(i + 1).padStart(2, "0")}.png`]),
+  ),
+  0: "/images/people/q01-cafe.png",
+};
 const WARMUP_PERSON = "/images/people/warmup.png";
 
 const BARS = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.45, 0.8, 0.5, 0.3];

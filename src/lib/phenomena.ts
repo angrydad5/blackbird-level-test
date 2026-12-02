@@ -27,8 +27,12 @@ const TRANSLATIONS_V2 = [
   TRANSLATIONS_V1[9],
 ];
 
+const TRANSLATIONS_V3 = ["뭐 드릴까요?", ...TRANSLATIONS_V2.slice(1)];
+
+const TRANSLATIONS: Record<TestVersion, string[]> = { 1: TRANSLATIONS_V1, 2: TRANSLATIONS_V2, 3: TRANSLATIONS_V3 };
+
 export function clipTranslations(version: TestVersion = CURRENT_VERSION): string[] {
-  return version === 2 ? TRANSLATIONS_V2 : TRANSLATIONS_V1;
+  return TRANSLATIONS[version];
 }
 
 export type PhenomenonKey =
@@ -105,8 +109,17 @@ const CLIP_PHENOMENA_V2: PhenomenonKey[][] = [
   ["gonna", "cause"],
 ];
 
+// "What would you" runs together (왓우쥬).
+const CLIP_PHENOMENA_V3: PhenomenonKey[][] = [["linking"], ...CLIP_PHENOMENA_V2.slice(1)];
+
+const CLIP_PHENOMENA: Record<TestVersion, PhenomenonKey[][]> = {
+  1: CLIP_PHENOMENA_V1,
+  2: CLIP_PHENOMENA_V2,
+  3: CLIP_PHENOMENA_V3,
+};
+
 export function clipPhenomena(version: TestVersion = CURRENT_VERSION): PhenomenonKey[][] {
-  return version === 2 ? CLIP_PHENOMENA_V2 : CLIP_PHENOMENA_V1;
+  return CLIP_PHENOMENA[version];
 }
 
 // short name used inside the missed_summary sentence (distinct from the badge label)

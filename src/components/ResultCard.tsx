@@ -6,6 +6,7 @@ import { trackEvent, trackMetaStandardEvent } from "@/lib/analytics";
 import { KakaoCommunityCta } from "@/components/KakaoCommunityCta";
 import { CURRENT_VERSION } from "@/lib/clips";
 import { AiFeedback } from "@/components/AiFeedback";
+import { AnswerReview } from "@/components/AnswerReview";
 
 const GOAL_CLOSING_SENTENCES: Record<string, string> = {
   "goal-listening": "미드/유튜브에서 원어민이 이 속도로 말합니다.",
@@ -18,11 +19,13 @@ type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
 export function ResultCard({
   result,
+  answers,
   goal1,
   goal2,
   attemptId,
 }: {
   result: ScoringResult;
+  answers: string[];
   goal1: string | null;
   goal2: string | null;
   attemptId: string | null;
@@ -115,6 +118,8 @@ export function ResultCard({
         <div className="mt-8">
           <KakaoCommunityCta level={band.label} source="results" />
         </div>
+
+        <AnswerReview answers={answers} clipScores={result.clipScores} attemptId={attemptId} />
 
         <AiFeedback attemptId={attemptId} />
 

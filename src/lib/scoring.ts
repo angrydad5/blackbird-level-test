@@ -26,8 +26,13 @@ const ANSWER_KEYS_V2 = [
   ANSWER_KEYS_V1[9],
 ];
 
+// v3: clip 1 swapped for an easier, cleaner line (the old one was unclear and had a beep at the end).
+const ANSWER_KEYS_V3 = ["What would you like?", ...ANSWER_KEYS_V2.slice(1)];
+
+const ANSWER_KEYS: Record<TestVersion, string[]> = { 1: ANSWER_KEYS_V1, 2: ANSWER_KEYS_V2, 3: ANSWER_KEYS_V3 };
+
 export function answerKeys(version: TestVersion = CURRENT_VERSION): string[] {
-  return version === 2 ? ANSWER_KEYS_V2 : ANSWER_KEYS_V1;
+  return ANSWER_KEYS[version];
 }
 
 const CLIP_WEIGHTS = [1, 1, 1, 1, 1, 1, 1, 1.5, 1.5, 1.5];
@@ -131,6 +136,7 @@ const BAND_LABELS = [
 const BAND_MINS: Record<TestVersion, number[]> = {
   1: [0, 31, 56, 76, 91],
   2: [0, 45, 56, 69, 78],
+  3: [0, 45, 56, 69, 78],
 };
 
 export function bands(version: TestVersion = CURRENT_VERSION): Band[] {

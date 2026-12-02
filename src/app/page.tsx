@@ -18,6 +18,7 @@ function Home() {
   const [step, setStep] = useState<Step>("landing");
   const [result, setResult] = useState<ScoringResult | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<string[]>([]);
 
   if (step === "landing") {
     return (
@@ -58,6 +59,7 @@ function Home() {
           } catch {
             setAttemptId(null);
           }
+          setAnswers(answers);
           setResult(scored);
           setStep("result");
         }}
@@ -66,7 +68,7 @@ function Home() {
   }
 
   if (step === "result" && result) {
-    return <ResultCard result={result} goal1="goal-listening" goal2={null} attemptId={attemptId} />;
+    return <ResultCard result={result} answers={answers} goal1="goal-listening" goal2={null} attemptId={attemptId} />;
   }
 
   return null;

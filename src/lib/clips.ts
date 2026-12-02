@@ -1,17 +1,26 @@
 export const TOTAL_CLIPS = 10;
 export const MAX_PLAYS = 2;
 
-export type TestVersion = 1 | 2;
-export const CURRENT_VERSION: TestVersion = 2;
+export type TestVersion = 1 | 2 | 3;
+export const CURRENT_VERSION: TestVersion = 3;
 
-const DIRS: Record<TestVersion, { audio: string; images: string }> = {
+const DIRS: Record<1 | 2, { audio: string; images: string }> = {
   1: { audio: "/audio", images: "/images" },
   2: { audio: "/audio/v2", images: "/images/v2" },
 };
 
+// v3 = v2 with an easier, cleaner clip 1. Only that clip has its own files.
+function dirs(index: number, version: TestVersion) {
+  if (version === 3) {
+    return index === 0 ? { audio: "/audio/v3", images: "/images/v3" } : DIRS[2];
+  }
+  return DIRS[version];
+}
+
 // Attempts saved before v2 have no version in goals; they keep the original clip set.
 export function versionOf(goals: unknown): TestVersion {
-  return (goals as { v?: unknown } | null)?.v === 2 ? 2 : 1;
+  const v = (goals as { v?: unknown } | null)?.v;
+  return v === 3 ? 3 : v === 2 ? 2 : 1;
 }
 
 function pad(index: number) {
@@ -19,15 +28,15 @@ function pad(index: number) {
 }
 
 export function clipAudioSrc(index: number, version: TestVersion = CURRENT_VERSION) {
-  return `${DIRS[version].audio}/clip-${pad(index)}.mp3`;
+  return `${dirs(index, version).audio}/clip-${pad(index)}.mp3`;
 }
 
 export function clipImageSrc(index: number, version: TestVersion = CURRENT_VERSION) {
-  return `${DIRS[version].images}/clip-${pad(index)}.jpg`;
+  return `${dirs(index, version).images}/clip-${pad(index)}.jpg`;
 }
 
 export function clipSlowAudioSrc(index: number, version: TestVersion = CURRENT_VERSION) {
-  return `${DIRS[version].audio}/slow/clip-${pad(index)}-slow.mp3`;
+  return `${dirs(index, version).audio}/slow/clip-${pad(index)}-slow.mp3`;
 }
 
 export const WARMUP = {

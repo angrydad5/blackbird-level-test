@@ -46,7 +46,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attem
     band_label: typeof band === "string" ? band : undefined,
     cefr: typeof cefr === "string" ? cefr : undefined,
     opic: typeof opic === "string" ? opic : undefined,
-    missed_summary: Array.isArray(clipScores) ? buildMissedSummary(clipScores, version === 2 ? 2 : 1) : undefined,
+    missed_summary: Array.isArray(clipScores) ? buildMissedSummary(clipScores, version === 3 || version === 2 ? version : 1) : undefined,
     results_url: resultsUrl.toString(),
   };
 
