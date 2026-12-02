@@ -2,6 +2,19 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { addToSequence, applyConvertKitTags } from "@/lib/convertkit";
 import { buildMissedSummary } from "@/lib/phenomena";
+import { MISSED_THRESHOLD, answerKeys } from "@/lib/scoring";
+import { versionOf } from "@/lib/clips";
+
+// One line per clip for the results email: correct sentence next to what the person typed.
+function buildAnswersReview(answers: string[], scores: number[], goals: unknown): string {
+  return answerKeys(versionOf(goals))
+    .map((key, i) => {
+      const mark = (scores[i] ?? 0) >= MISSED_THRESHOLD ? "맞힘" : "놓침";
+      const mine = (answers[i] ?? "").trim() || "(비워 둠)";
+      return `${i + 1}번 (${mark})\n정답: ${key}\n내 답: ${mine}`;
+    })
+    .join("\n\n");
+}
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attempts/[id]">) {
   const { id } = await ctx.params;
@@ -13,9 +26,18 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attem
     return NextResponse.json({ error: "invalid email" }, { status: 400 });
   }
 
+  let answersReview: string | undefined;
   try {
     const supabase = getSupabaseAdmin();
-    const { error } = await supabase.from("test_attempts").update({ email }).eq("id", id);
+    const { data: updated, error } = await supabase
+      .from("test_attempts")
+      .update({ email })
+      .eq("id", id)
+      .select("answers, scores, goals")
+      .single();
+    if (updated) {
+      answersReview = buildAnswersReview(updated.answers ?? [], updated.scores ?? [], updated.goals);
+    }
 
     if (error) {
       console.error("[test-attempts PATCH] supabase update failed:", error.message);
@@ -48,6 +70,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/test-attem
     opic: typeof opic === "string" ? opic : undefined,
     missed_summary: Array.isArray(clipScores) ? buildMissedSummary(clipScores, version === 3 || version === 2 ? version : 1) : undefined,
     results_url: resultsUrl.toString(),
+    answers_review: answersReview,
   };
 
   console.log(

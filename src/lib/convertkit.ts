@@ -16,6 +16,7 @@ export type SubscriberFields = {
   opic?: string;
   missed_summary?: string;
   results_url?: string;
+  answers_review?: string;
 };
 
 async function upsertSubscriber(email: string, fields?: SubscriberFields) {
