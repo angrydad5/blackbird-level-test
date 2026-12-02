@@ -174,7 +174,7 @@ export function TestScreen({
           </div>
         )}
         <label className="text-sm font-medium text-offwhite/70">
-          들은 문장을 그대로 적어보세요
+          들은 문장을 그대로 적어 보세요
         </label>
         <input
           type="text"

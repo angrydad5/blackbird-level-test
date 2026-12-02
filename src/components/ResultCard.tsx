@@ -150,7 +150,7 @@ export function ResultCard({
               </button>
               {status === "error" && (
                 <p className="mt-3 text-sm text-offwhite/50">
-                  저장에 실패했어요. 다시 시도해주세요.
+                  저장에 실패했어요. 다시 시도해 주세요.
                 </p>
               )}
             </>

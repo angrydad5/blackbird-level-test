@@ -48,7 +48,7 @@ export const PHENOMENA: Record<PhenomenonKey, { label: string; blurb: string }> 
   "flap-t": {
     label: "Flap T",
     blurb:
-      "원어민들은 T 발음을 부드러운 ㅅ/ㄷ 소리로 바꿔서 말해요. \"get me\"가 \"게레미\"처럼 들리는 이유죠. 교과서에서 배운 또박또박한 T와는 완전히 다른 소리라, 처음엔 아예 다른 단어처럼 들려요.",
+      "원어민들은 T 발음을 부드러운 ㄹ/ㄷ 소리로 바꿔서 말해요. \"get it\"이 \"게릿\"처럼 들리는 이유죠. 교과서에서 배운 또박또박한 T와는 완전히 다른 소리라, 처음엔 아예 다른 단어처럼 들려요.",
   },
   linking: {
     label: "연음",
@@ -63,7 +63,7 @@ export const PHENOMENA: Record<PhenomenonKey, { label: string; blurb: string }> 
   gonna: {
     label: "Gonna",
     blurb:
-      "\"going to\"가 빠르게 말하면 \"gonna\"로 줄어들어요. 미드에서 정말 자주 나오는 표현인데, 교과서엔 \"going to\"만 나오니 실전에서 못 알아듣는 경우가 많아요. 가끔 \"going to\"라고 또박하게 적어도 정답으로 인정돼요 — 둘 다 맞는 표현이에요.",
+      "\"going to\"를 빠르게 말하면 \"gonna\"로 줄어들어요. 미드에서 정말 자주 나오는 표현인데, 교과서엔 \"going to\"만 나오니 실전에서 못 알아듣는 경우가 많아요. 가끔 \"going to\"라고 또박또박 적어도 정답으로 인정돼요 — 둘 다 맞는 표현이에요.",
   },
   wanna: {
     label: "Wanna",
